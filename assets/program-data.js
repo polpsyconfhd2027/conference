@@ -12,6 +12,11 @@ window.programData = {
       date: "Thursday, February 11, 2027",
       sessions: [
         {
+          time: "12:30-13:00",
+          title: "Welcome Address & Opening Remarks",
+          tags: ["Opening"]
+        },
+        {
           time: "13:00-14:15",
           title: "Session Block 1",
           tags: ["Parallel Sessions"]
