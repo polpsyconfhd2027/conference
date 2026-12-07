@@ -1075,3 +1075,365 @@ body.nav-open .site-nav {
     font-size: 2.5rem;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Full program & abstracts (program.html, rendered by program.js)     */
+/* ------------------------------------------------------------------ */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.program-title a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.fp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1.25rem 0 0.25rem;
+}
+
+.fp-search {
+  flex: 1 1 18rem;
+}
+
+.fp-search input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.8rem 1.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--paper-strong);
+  color: var(--ink);
+  font: inherit;
+}
+
+.fp-search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fp-result {
+  min-height: 1.4em;
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
+.fp-glance {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.fp-glance-day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.fp-glance-day h3 span {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Program at a glance: one row per session block. The block label sits above
+   the session cards; on wide screens it moves into a column on the left. */
+.fp-glance-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.fp-glance-time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  align-items: baseline;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.fp-glance-time span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.fp-glance-sessions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.5rem;
+}
+
+/* From 900px: one column per room (A-E), so all parallel sessions of a block
+   share one row and each room stays in the same column. */
+@media (min-width: 900px) {
+  .fp-glance-sessions {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .fp-glance-sessions .fp-chip[data-col] {
+    grid-column: var(--col);
+  }
+}
+
+@media (min-width: 1100px) {
+  .fp-glance-row {
+    grid-template-columns: 8rem 1fr;
+    gap: 1rem;
+  }
+
+  .fp-glance-time {
+    display: grid;
+    align-content: start;
+  }
+}
+
+.fp-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.9rem;
+  background: var(--card-bg);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.fp-chip:hover,
+.fp-chip:focus-visible {
+  background: var(--nav-hover-bg);
+}
+
+.fp-code {
+  display: inline-block;
+  flex: 0 0 auto;
+  min-width: 2.2rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.45rem;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.fp-day {
+  margin-top: 1.5rem;
+}
+
+.fp-slot {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.fp-slot-title {
+  font-weight: 700;
+}
+
+.fp-slot-room,
+.fp-chip-room {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.fp-slot-room {
+  display: block;
+}
+
+.fp-chip-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  align-items: center;
+}
+
+.fp-block {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 7.5rem;
+}
+
+.fp-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  margin: 0.25rem 0 1rem;
+}
+
+.fp-block-head h3 {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 400;
+}
+
+.fp-sessions {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.fp-session {
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--card-border);
+  border-radius: 1.25rem;
+  background: var(--card-bg);
+  scroll-margin-top: 7.5rem;
+}
+
+.fp-session-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.fp-session-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.fp-session-title {
+  margin: 0.55rem 0 0.25rem;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.fp-roles {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.fp-talks {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: talk;
+}
+
+.fp-talk {
+  counter-increment: talk;
+  border-top: 1px solid var(--line);
+}
+
+.fp-talk summary {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  gap: 0.1rem 0.5rem;
+  padding: 0.75rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fp-talk summary::-webkit-details-marker {
+  display: none;
+}
+
+.fp-talk summary::before {
+  content: counter(talk);
+  grid-row: 1 / span 2;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.fp-talk summary::after {
+  content: "+";
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--muted);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.fp-talk details[open] summary::after {
+  content: "\2013";
+}
+
+.fp-speaker {
+  grid-column: 2;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.fp-talk-title {
+  grid-column: 2;
+  line-height: 1.35;
+}
+
+.fp-authors {
+  grid-column: 2;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.fp-tba {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.fp-abstract {
+  max-width: 75ch;
+  margin: 0 2rem 0.9rem 2.1rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.fp-abstract-missing {
+  font-style: italic;
+}
+
+@media (max-width: 640px) {
+  .fp-glance-row,
+  .fp-slot {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .fp-session {
+    padding: 1rem;
+  }
+
+  .fp-abstract {
+    margin: 0 0 0.9rem;
+  }
+}
+
+@media print {
+  .fp-tools,
+  .fp-result,
+  .hero-actions {
+    display: none !important;
+  }
+}

@@ -119,7 +119,11 @@
       <main class="page-main">
         <section class="page-hero">
          <p class="eyebrow">Program Overview</p>
-         <p>Program overview for the 7th Annual Meeting of the German Political Psychology Network in Heidelberg. The final program will be available here shortly. </p>
+         <p>Program overview for the 7th Annual Meeting of the German Political Psychology Network in Heidelberg. Below you find the schedule of both days and the full program with all sessions and abstracts. Please note that minor details of program (e.g., room assignments) are subject to change. The program listed on this page is always the latest version available.</p>
+         <div class="hero-actions">
+           <a class="button button-primary" data-full-program-link href="#full-program" hidden>Download Program (PDF)</a>
+           <a class="button button-secondary" href="#full-program">Full program &amp; abstracts</a>
+         </div>
         </section>
         <section class="content-card keynote" aria-labelledby="keynote-title">
           <p class="eyebrow">Keynote</p>
@@ -148,7 +152,7 @@
           </div>
         </section>
         <section class="program-days" id="program-days"></section>
-        <section class="content-card full-program" aria-labelledby="full-program-title">
+        <section class="content-card full-program" id="full-program" aria-labelledby="full-program-title">
           <p class="eyebrow">Full Program</p>
           <h1 id="full-program-title">Full Program &amp; Abstracts</h1>
           <p id="full-program-status" class="program-note">
@@ -156,23 +160,19 @@
             and abstracts will be published here after the registration and
             screening procedure has been completed.
           </p>
-          <div class="program-export full-program-download">
-            <a
-              class="button button-primary"
-              id="download-full-program"
-              data-full-program-link
-              href="#"
-              download
-            >
-              Download Full Program (PDF)
+          <div class="fp-tools" id="full-program-tools" hidden>
+            <label class="fp-search">
+              <span class="visually-hidden">Search the program</span>
+              <input type="search" id="fp-search" placeholder="Search speaker, title or topic" autocomplete="off" />
+            </label>
+            <button class="button button-secondary" type="button" id="fp-expand">Show all abstracts</button>
+            <a class="button button-primary" id="download-full-program" data-full-program-link href="#" hidden>
+              Download Program (PDF)
             </a>
           </div>
+          <p class="fp-result" id="fp-result" aria-live="polite"></p>
+          <div id="full-program-glance" class="fp-glance" hidden></div>
           <div id="full-program-days" class="program-days" hidden></div>
-        </section>
-        <section class="program-export">
-          <button class="button button-primary" type="button" id="print-program">
-            Export Program As PDF
-          </button>
         </section>
       </main>
 
