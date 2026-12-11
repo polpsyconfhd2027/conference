@@ -75,14 +75,16 @@ window.programData = {
           "tags": [
             "Keynote"
           ],
-          "meta": "Atrium"
+          "meta": "Atrium",
+          "link": "#keynote-1"
         },
         {
           "time": "19:00-open end",
           "title": "Social Hour / Networking",
           "tags": [
             "Networking"
-          ]
+          ],
+          "link": "#social-dinner"
         }
       ]
     },

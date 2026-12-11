@@ -111,7 +111,50 @@
       </article>`;
   };
 
+  // Keynote: shown like a block with one talk, so search and "Show all abstracts" include it.
+  const paragraphs = (text) => String(text || "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const renderKeynote = (item) => {
+    const k = item.keynote;
+    const chairs = k.chairs || [];
+    const meta = [item.room ? esc(item.room) : "", chairs.length ? `Chair: ${people(chairs)}` : ""].filter(Boolean);
+    const text = ["keynote", k.speaker, k.affiliation, k.title, k.abstract, chairs.join(" ")].join(" ").toLowerCase();
+    const title = k.title ? esc(k.title) : `<span class="fp-tba">${esc(full.keynoteTitlePlaceholder || "")}</span>`;
+    const abstract = paragraphs(k.abstract).map((p) => `<p class="fp-abstract">${esc(p)}</p>`).join("") ||
+      `<p class="fp-abstract fp-abstract-missing">${esc(full.keynoteAbstractPlaceholder || "")}</p>`;
+    const site = k.website
+      ? ` <a href="${esc(k.website)}" target="_blank" rel="noopener">${esc(k.website.replace(/^https?:\/\/(www\.)?|\/$/g, ""))}</a>`
+      : "";
+    const bio = k.bio || site
+      ? `<p class="fp-abstract fp-bio"><strong>About the speaker:</strong> ${esc(k.bio)}${site}</p>`
+      : "";
+    return `
+      <section class="fp-block fp-keynote" id="${esc(k.id)}">
+        <header class="fp-block-head">
+          <h3>${esc(item.kind || "Keynote")}</h3>
+          <span class="program-time">${esc(item.time)}</span>
+        </header>
+        <div class="fp-sessions">
+          <article class="fp-session" data-search="${esc(text)}">
+            ${meta.length ? `<header class="fp-session-head"><span class="fp-session-meta">${meta.join(" · ")}</span></header>` : ""}
+            <ol class="fp-talks">
+              <li class="fp-talk" data-search="${esc(text)}">
+                <details>
+                  <summary>
+                    <span class="fp-speaker">${esc(k.speaker)}</span>
+                    <span class="fp-talk-title">${title}</span>
+                    ${k.affiliation ? `<span class="fp-authors">${esc(k.affiliation)}</span>` : ""}
+                  </summary>
+                  ${abstract}${bio}
+                </details>
+              </li>
+            </ol>
+          </article>
+        </div>
+      </section>`;
+  };
+
   const renderItem = (item) => {
+    if (item.keynote) return renderKeynote(item);
     if (!item.sessions) {
       return `
         <div class="fp-slot fp-slot-${esc(String(item.kind).toLowerCase().replace(/[^a-z]/g, ""))}">

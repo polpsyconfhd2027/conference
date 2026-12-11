@@ -6,6 +6,8 @@ window.fullProgramData = {
   "note": "Click a talk to read its abstract. Session codes: the number is the session block, the letter the room (e.g. 1A = Session Block 1 in Room 003). Rooms: A = Room 003 · B = Room 014 · C = Room 116 · D = Room 202 · E = Room 216.",
   "chairPlaceholder": "will be assigned soon",
   "chairNote": "",
+  "keynoteTitlePlaceholder": "Title to be announced",
+  "keynoteAbstractPlaceholder": "The abstract will be published soon.",
   "rooms": [
     {
       "code": "A",
@@ -28,8 +30,8 @@ window.fullProgramData = {
       "name": "Room 216"
     }
   ],
-  "pdfUrl": "assets/24h-polpsy-2027-program.pdf",
-  "updated": "2026-12-07",
+  "pdfUrl": "assets/24h-polpsy-2027-program.pdf?v=202612111010",
+  "updated": "2026-12-11",
   "days": [
     {
       "title": "Day 1",
@@ -991,7 +993,18 @@ window.fullProgramData = {
           "time": "17:30–18:30",
           "title": "Keynote: Sacha Altay",
           "kind": "Keynote",
-          "room": "Atrium"
+          "room": "Atrium",
+          "keynote": {
+            "id": "keynote-1",
+            "speaker": "Sacha Altay",
+            "affiliation": "University of Zurich",
+            "title": "Rethinking the problem of misinformation and its solutions",
+            "abstract": "Misinformation and social media are often held responsible for many of the problems facing democracies, from polarization to the rise of populism. These concerns are legitimate, but how well do they fit the evidence? In this talk I will review research on how much misinformation people are exposed to, how much they believe it, and what it does to their attitudes and behaviours. I will argue that misinformation is often a symptom of deeper problems, such as distrust and polarization, and that we should worry as much about what people wrongly reject as about what they wrongly accept. I will then ask what generative AI changes to this picture. I will conclude by discussing what this means for how we study, and try to strengthen, the information environment of democracies.",
+            "chairs": [],
+            "bio": "Sacha Altay is a behavioural scientist working on misinformation, social media, and AI. He’s currently a post-doctoral researcher at the University of Zurich within the political science department, and holds a PhD in cognitive science from the École Normale Supérieure in Paris.",
+            "photo": "assets/Sacha_Picture.jpg",
+            "website": "https://sachaaltay.github.io"
+          }
         },
         {
           "time": "19:00–open end",
@@ -1258,6 +1271,18 @@ window.fullProgramData = {
                   ],
                   "title": "Counternarratives against Dehumanization on Short-Form Video Platforms",
                   "abstract": "During the 2025 federal elections in Germany, dehumanizing narratives of immigrants in Germany became more and more prominent in political discourse (Cranach, 2025). Concomitantly, many parties used short-form video platforms on social media for their election campaigns. In this research, we investigated the outcomes of conservative short-form videos on participants' dehumanizing perceptions of immigrants in Germany (Kteily et al., 2015, 2022). As a potential remedy against dehumanizing political narratives, we additionally investigated the use of counter-narratives in which immigrants themselves told their own stories in a 2 x 2 experimental design (conservative narratives about immigration x counternarratives). Empathetic narratives about immigrants have been shown effective for immigration-friendly policy persuasion in door-to-door canvassing (Kalla & Broockman, 2023), and in reducing stereotypes towards immigrants (Igartua & Cachón-Ramón, 2023; Igartua et al., 2026). We found that participants exposed to conservative narratives showed greater blatant (d = .23) as well as infrahumanization (d = .39) than participants who were not exposed to such narratives. Receiving counternarratives in the same session negated this effect; participants who received dehumanizing as well as counternarratives showed significant differences compared to the dehumanization condition (d = .-52 for blatant dehumanization; d = -.48 for infrahumanization), but no significant differences compared to the control condition receiving neither dehumanizing nor counternarratives (d = -.28 for blatant dehumanization; d = .12 for infrahumanization). These results come with implications for political communication as well as grassroots efforts to mitigate the threat of dehumanizing social media narratives."
+                },
+                {
+                  "speakers": [
+                    "Katharina Teresa Dürmeier"
+                  ],
+                  "authors": [
+                    "Katharina Teresa Dürmeier",
+                    "Mario Gollwitzer",
+                    "Marlene S. Altenmüller"
+                  ],
+                  "title": "Entangled beyond repair? Trustworthiness and Legitimacy of Societal Institutions",
+                  "abstract": "Public acceptance is central to the functioning of societal institutions, yet conceptualizations of legitimacy vary considerably. We understand legitimacy as acceptance of an institution’s authority in relation to oneself and others in society. Trust, on the other hand, is the willingness to be vulnerable to other actors based on expectations about their behavior and trustworthiness. Although theoretically distinct, these constructs may be difficult to disentangle empirically. We examined this distinction by developing a six-item measure of institutional legitimacy based on three theoretical aspects: rightful existence, fulfillment of an institution’s purpose, and appropriateness of its operating methods. In a pilot study (N = 256), we selected two items for each aspect. We subsequently applied the scale across three studies (Ntotal = 1,675), assessing political and scientific institutions as well as groups representing these institutions. Across studies, legitimacy and trustworthiness were strongly correlated at both the institutional and group levels (rs > .60). Factor analyses supported a single legitimacy factor rather than the proposed three-dimensional structure. Moreover, in two studies, legitimacy could not be clearly distinguished from trustworthiness. Single-item legitimacy measures and scales from five previous studies (Ntotal = 2,867) showed similar patterns. We experimentally tested the implications of this overlap for institutional participation. Across studies, we experimentally manipulated opportunities for public participation, finding small and comparable effects on perceived legitimacy and trustworthiness. These findings suggest that legitimacy and trustworthiness may be empirically closer than theoretically anticipated, raising questions about whether this overlap reflects a substantive commonality or requires more refined measurement."
                 }
               ]
             },
@@ -1830,6 +1855,18 @@ window.fullProgramData = {
                   "authors": [],
                   "title": "Exchanging Political Views with (Dis)Similar Others Online: Investigating Its Social and Political Correlates in European Societies",
                   "abstract": "This paper aims to disentangle the interrelationship between individuals' propensity to engage in political discussions online and the concomitantly perceived political homogeneity or heterogeneity of their social contacts online. Drawing on the newly released ISSP Digital Societies 2024 dataset, its first release of online representative population surveys is currently encompassing 27 countries worldwide, our analyses suggest that individuals feel generally encouraged to express more often their political views when they perceive their online social circles to be politically more likeminded whilst more heterogeneous ones appear to attenuate their willingness to express their political views online. These first empirical insights derived from the ISSP international dataset corroborate previous empirical studies that have already demonstrated the political consequences of the political homogeneity of social networks. Simultaneously, we will investigate several political correlates of this kind of online political polarization such as political trust, political ideology and political interest. By a similar token, we are interested in analysing the social correlates of moving in politically perceived homogeneous or heterogeneous online social circles. Our preliminary analyses strongly suggest that the importance that individuals attribute to online social contacts more generally and online social trust, more specifically, play a crucial role. These patterns appear to be rather similar across European societies that participated in the ISSP Digital Societies 2024 survey."
+                },
+                {
+                  "speakers": [
+                    "Christine Finn"
+                  ],
+                  "authors": [
+                    "Christine Finn",
+                    "Julian Kauk",
+                    "Lilli Waha"
+                  ],
+                  "title": "The Impact of Counter-Attitudinal Interactions with an AI Chatbot on Ideological Bias in Evidence Evaluation",
+                  "abstract": "Polarized beliefs can reduce openness to factual information, particularly when evidence conflicts with one’s ideological views. Across at least seven interactions in a three-week online experiment, we examine how interpersonal trust in an AI-based chatbot shapes engagement with and evaluation of counter-attitudinal evidence on a controversial topic. Participants are randomly assigned to interact with a chatbot varying in trustworthiness along the dimensions of ability, benevolence, and integrity proposed by the ABI model (Lalot & Bertram, 2025). In each of seven sessions, the chatbot initiates a discussion on a controversial issue related to current climate and energy policies and presents evidence that challenges the participant’s own position. We expect higher chatbot trustworthiness to result in greater reductions in ideological bias in the evaluation of climate-policy-related facts and greater openness to opposing views. Based on previous research, we expect these effects to be particularly pronounced among individuals with weak to moderately strong attitudes, whereas little or no change is expected among those with strong attitudes. Our findings contribute to the growing literature on the potential of AI-based interactions to reduce polarization by identifying both the potential and the limits of such interventions."
                 }
               ]
             },

@@ -790,8 +790,39 @@ body[data-page]:not([data-page="home"]) .page-hero p {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(13rem, 20rem);
   gap: 1.5rem;
-  align-items: center;
+  align-items: start;
   margin-top: 1.25rem;
+}
+
+/* Keynote talk (title + abstract), written into program.html by scripts/build_program.py */
+.keynote-talk {
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.keynote-talk-when {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.keynote-talk-title {
+  margin: 0.45rem 0 0.75rem;
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.keynote-talk .keynote-tba {
+  font-style: italic;
+}
+
+.keynote-talk-link {
+  font-weight: 700;
 }
 
 .keynote-content p {
@@ -1414,6 +1445,42 @@ body.nav-open .site-nav {
   font-style: italic;
 }
 
+/* Keynote in the full program: one talk without a number */
+.fp-keynote .fp-talks {
+  margin-top: 0;
+}
+
+.fp-keynote .fp-talk:first-child {
+  border-top: 0;
+}
+
+.fp-keynote .fp-talk summary {
+  grid-template-columns: 1fr auto;
+}
+
+.fp-keynote .fp-talk summary::before {
+  content: none;
+}
+
+.fp-keynote .fp-speaker,
+.fp-keynote .fp-talk-title,
+.fp-keynote .fp-authors {
+  grid-column: 1;
+}
+
+.fp-keynote .fp-talk summary::after {
+  grid-column: 2;
+}
+
+.fp-keynote .fp-talk-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.fp-keynote .fp-abstract {
+  margin-left: 0;
+}
+
 @media (max-width: 640px) {
   .fp-glance-row,
   .fp-slot {
@@ -1436,4 +1503,18 @@ body.nav-open .site-nav {
   .hero-actions {
     display: none !important;
   }
+}
+
+/* Social dinner (hand-written section at the end of program.html) */
+.social-dinner {
+  scroll-margin-top: 7.5rem;
+}
+
+.social-dinner p {
+  max-width: 75ch;
+}
+
+.social-dinner-when {
+  margin-top: 0.25rem;
+  font-weight: 800;
 }

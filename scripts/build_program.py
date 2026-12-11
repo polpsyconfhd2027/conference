@@ -7,6 +7,7 @@ The database is four spreadsheet files (open them in ONLYOFFICE or Excel):
   data/sessions.csv   one row per session: block, room, title, chair, discussant
   data/talks.csv      one row per talk: session, order, speakers, authors, title, abstract
   data/rooms.csv      one row per room: room number, code letter, name shown in the program
+  data/keynote.csv    the keynote: speaker, affiliation, talk title, abstract, chair, bio, photo
 
 Typical changes
   * Speaker cancels      -> talks.csv: write "cancelled" in the status column
@@ -15,6 +16,7 @@ Typical changes
   * Move a session       -> sessions.csv: change block and/or room
   * Room of the keynote  -> schedule.csv: room column
   * Room names / codes   -> rooms.csv (a session in room 116 = C gets the code 2C in block 2)
+  * Keynote title/abstract -> keynote.csv (goes to the schedule.csv row with kind "Keynote")
   * Add a chair          -> sessions.csv: fill in chair / discussant
 Then run this script again. It checks for clashes (the same person in two
 parallel sessions) and rebuilds:
@@ -22,6 +24,9 @@ parallel sessions) and rebuilds:
   assets/full-program.js    full program with abstracts on program.html
   print/booklet.html        printable A4 booklet
   assets/<PDF_FILE>         the downloadable PDF (needs Google Chrome or Chromium)
+  program.html              keynote title/abstract (between the KEYNOTE TALK markers) and
+                            version tags (?v=...) on the program files, so browsers load
+                            the new files instead of old copies from their cache
 
 Usage
   python3 scripts/build_program.py           # website files + PDF
@@ -33,6 +38,7 @@ index, and bookmarks for every session.
 """
 import csv
 import datetime as dt
+import hashlib
 import html
 import io
 import json
@@ -76,6 +82,9 @@ BOOKLET = {
 # Shown for sessions without a chair, and as a general note while any session has none.
 CHAIR_PLACEHOLDER = "will be assigned soon"
 CHAIR_NOTE = "Chairs for the remaining sessions will be assigned soon."
+# Shown while keynote.csv has no talk title / abstract yet.
+KEYNOTE_TITLE_PLACEHOLDER = "Title to be announced"
+KEYNOTE_ABSTRACT_PLACEHOLDER = "The abstract will be published soon."
 INACTIVE = {"cancelled", "canceled", "removed", "hidden", "x"}
 # How a room is shown when rooms.csv gives no name for it.
 ROOM_LABEL = "Room {}"
@@ -227,6 +236,7 @@ def load(problems):
     sessions = read_table("sessions.csv", ["session_id", "block", "room", "type", "title", "chair", "discussant", "status"], problems)
     talks = read_table("talks.csv", ["talk_id", "session_id", "order", "speakers", "title", "abstract", "status"], problems)
     rooms = Rooms(read_table("rooms.csv", ["room", "code"], problems, optional=True), problems)
+    keynotes = read_table("keynote.csv", ["speaker", "title", "abstract"], problems, optional=True)
     if problems.errors:
         return None
 
@@ -238,7 +248,8 @@ def load(problems):
         raw_time = item.get("time") or "–".join(x for x in (item.get("start", ""), item.get("end", "")) if x)
         entry = {"time": clean_time(raw_time, f'{item["day"]}: {item["title"]}', problems),
                  "title": item["title"], "kind": item["kind"],
-                 "room": "" if item["block"] else rooms.label(item.get("room", ""))}
+                 "room": "" if item["block"] else rooms.label(item.get("room", "")),
+                 "link": item.get("link", "")}  # optional: where the title links to in the website overview
         if item["block"]:
             entry["block"] = item["block"]
             entry["sessions"] = []
@@ -246,6 +257,7 @@ def load(problems):
             entry["date"] = item["date"]
             blocks[item["block"]] = entry
         days[-1]["items"].append(entry)
+    attach_keynotes(days, keynotes, problems)
 
     by_id, slots = {}, {}
     for s in sessions:
@@ -319,6 +331,35 @@ def room_legend(program):
     return " · ".join(f'{r["code"]} = {r["name"]}' for r in program["rooms"])
 
 
+def paragraphs(text):
+    """Line breaks inside a spreadsheet cell start a new paragraph."""
+    return [p.strip() for p in re.split(r"\n+", text or "") if p.strip()]
+
+
+def attach_keynotes(days, rows, problems):
+    """keynote.csv rows go, in order, to the schedule.csv rows whose kind is 'Keynote'."""
+    slots = [it for day in days for it in day["items"] if it["kind"].strip().lower() == "keynote"]
+    rows = [r for r in rows if r.get("status", "").lower() not in INACTIVE]
+    if len(rows) > len(slots):
+        problems.warnings.append(f"keynote.csv has {len(rows)} keynote(s), but schedule.csv has {len(slots)} row(s) "
+                                 "with kind 'Keynote'. Only the first one(s) are shown.")
+    for i, (slot, r) in enumerate(zip(slots, rows), 1):
+        photo = r.get("photo", "")
+        if photo and not (SITE / photo).is_file():
+            problems.warnings.append(f"keynote.csv: photo '{photo}' not found. Give the path inside the website "
+                                     "folder, e.g. assets/Sacha_Picture.jpg")
+            photo = ""
+        k = {"id": f"keynote-{i}", "speaker": r.get("speaker", ""), "affiliation": r.get("affiliation", ""),
+             "title": r.get("title", ""), "abstract": r.get("abstract", ""), "chairs": split_people(r.get("chair", "")),
+             "bio": r.get("bio", ""), "photo": photo, "website": r.get("website", "")}
+        if not k["speaker"]:
+            problems.errors.append(f"keynote.csv line {i + 1}: the speaker is missing")
+        missing = [w for w in ("title", "abstract") if not k[w]]
+        if missing:
+            problems.notes.append(f"keynote {k['speaker']}: no {' and no '.join(missing)} yet")
+        slot["keynote"] = k
+
+
 def people_of(session):
     roles = defaultdict(set)
     for n in session["chairs"]:
@@ -388,6 +429,10 @@ def write_website_data(program):
                 entry["meta"] = f"{len(it['sessions'])} parallel sessions"
             elif it["room"]:
                 entry["meta"] = it["room"]
+            if "keynote" in it:
+                entry["link"] = "#" + it["keynote"]["id"]
+            if it["link"]:
+                entry["link"] = it["link"]
             items.append(entry)
         overview_days.append({"title": day["title"], "date": day["date"], "sessions": items})
     write_js(ASSETS / "program-data.js", "programData", {"overview": OVERVIEW, "days": overview_days})
@@ -404,6 +449,8 @@ def write_website_data(program):
             if "block" in it:
                 entry["block"] = it["block"]
                 entry["sessions"] = [session_json(s) for s in it["sessions"]]
+            if "keynote" in it:
+                entry["keynote"] = it["keynote"]
             items.append(entry)
         full_days.append({"title": day["title"], "date": day["date"], "items": items})
     write_js(ASSETS / "full-program.js", "fullProgramData", {
@@ -411,11 +458,60 @@ def write_website_data(program):
         "note": "Click a talk to read its abstract. " + code_explanation(program),
         "chairPlaceholder": CHAIR_PLACEHOLDER,
         "chairNote": CHAIR_NOTE if missing_chairs(program) else "",
+        "keynoteTitlePlaceholder": KEYNOTE_TITLE_PLACEHOLDER,
+        "keynoteAbstractPlaceholder": KEYNOTE_ABSTRACT_PLACEHOLDER,
         "rooms": program["rooms"],
-        "pdfUrl": f"assets/{PDF_FILE}",
+        "pdfUrl": f"assets/{PDF_FILE}?v={dt.datetime.now():%Y%m%d%H%M}",
         "updated": dt.date.today().isoformat(),
         "days": full_days,
     })
+
+
+# Files of the program page that change with a build; program.html loads them with ?v=<content hash>.
+VERSIONED = ["assets/styles.css", "assets/program-data.js", "assets/full-program.js", "assets/site.js", "assets/program.js"]
+KEYNOTE_MARKERS = (r"(<!-- KEYNOTE TALK START[^>]*-->)", r"(\s*<!-- KEYNOTE TALK END -->)")
+
+
+def keynote_box_html(program, indent="              "):
+    """Talk title and abstract for the keynote box on program.html."""
+    parts = []
+    for day in program["days"]:
+        for it in day["items"]:
+            k = it.get("keynote")
+            if not k:
+                continue
+            when = " · ".join(x for x in (day["date"], it["time"], it["room"]) if x)
+            title = E(k["title"]) if k["title"] else f'<span class="keynote-tba">{E(KEYNOTE_TITLE_PLACEHOLDER)}</span>'
+            abstract = "".join(f"\n{indent}  <p>{E(x)}</p>" for x in paragraphs(k["abstract"])) or \
+                f'\n{indent}  <p class="keynote-tba">{E(KEYNOTE_ABSTRACT_PLACEHOLDER)}</p>'
+            parts.append(f'\n{indent}<div class="keynote-talk">'
+                         f'\n{indent}  <p class="keynote-talk-when">Keynote talk · {E(when)}</p>'
+                         f'\n{indent}  <h3 class="keynote-talk-title">{title}</h3>{abstract}'
+                         f'\n{indent}  <p><a class="keynote-talk-link" href="#{k["id"]}">In the full program</a></p>'
+                         f'\n{indent}</div>')
+    return "".join(parts)
+
+
+def update_program_page(program, problems):
+    """Write the keynote talk into program.html and add version tags to the program files."""
+    page = SITE / "program.html"
+    if not page.exists():
+        return
+    text = page.read_text(encoding="utf-8")
+    new = text
+    start, end = KEYNOTE_MARKERS
+    if re.search(start + r".*?" + end, new, flags=re.S):
+        box = keynote_box_html(program)
+        new = re.sub(start + r".*?" + end, lambda m: m.group(1) + box + m.group(2), new, count=1, flags=re.S)
+    elif any("keynote" in it for d in program["days"] for it in d["items"]):
+        problems.notes.append("program.html has no KEYNOTE TALK markers, so the keynote box there was not updated")
+    for rel in VERSIONED:
+        f = SITE / rel
+        if f.exists():
+            v = hashlib.md5(f.read_bytes()).hexdigest()[:10]
+            new = re.sub(r'(["\'])' + re.escape(rel) + r'(\?v=[^"\']*)?\1', lambda m: f"{m.group(1)}{rel}?v={v}{m.group(1)}", new)
+    if new != text:
+        page.write_text(new, encoding="utf-8")
 
 
 def write_js(path, var, data):
@@ -498,16 +594,21 @@ def booklet_html(program, pages=None, markers=False):
                            f'<a class="g-title" href="#block-{it["block"]}">{E(it["title"])}</a>{rows}</div></div>')
             else:
                 room = f'<span class="g-room">{E(it["room"])}</span>' if it["room"] else ""
+                k = it.get("keynote")
+                talk = leader_row("", k["title"] or KEYNOTE_TITLE_PLACEHOLDER,
+                                  " · ".join(x for x in (k["speaker"], k["affiliation"]) if x), k["id"]) if k else ""
                 out.append(f'<div class="{cls}"><div class="g-time">{E(it["time"])}</div>'
-                           f'<div class="g-body"><span class="g-title">{E(it["title"])}</span>{room}</div></div>')
+                           f'<div class="g-body"><span class="g-title">{E(it["title"])}</span>{room}{talk}</div></div>')
         out.append("</div>")
         if di == len(program["days"]) - 1:
             out.append('<div class="glance-extra">' + leader_row("", "Index of Speakers, Chairs and Discussants", "", "index") + "</div>")
         out.append("</section>")
 
-    # Detailed program, one block after the other
+    # Detailed program: the blocks and the keynote, in the order of the schedule
     for day in program["days"]:
         for it in day["items"]:
+            if "keynote" in it:
+                out.append(keynote_html(day, it, it["keynote"], marker(it["keynote"]["id"])))
             if "block" not in it:
                 continue
             b = it
@@ -544,14 +645,22 @@ def booklet_html(program, pages=None, markers=False):
                 k = person_key(name)
                 names.setdefault(k, name)
                 index[k].append((s["code"], sorted(roles - {"speaker"})))
+    for day in program["days"]:
+        for it in day["items"]:
+            kn = it.get("keynote")
+            for name, roles in ([(kn["speaker"], []), *[(c, ["chair"]) for c in kn["chairs"]]] if kn else []):
+                k = person_key(name)
+                names.setdefault(k, name)
+                index[k].append((kn["id"], roles))
     out.append(f'<section class="index" id="index">{marker("index")}<p class="kicker">Index</p>'
                '<h1>Speakers, Chairs and Discussants</h1><div class="ix-cols">')
     for k in sorted(index, key=lambda k: surname_key(names[k])):
         refs = []
         for code, roles in sorted(set((c, tuple(r)) for c, r in index[k])):
             role = f' <i>{"/".join(roles)}</i>' if roles else ""
-            p = pg("s-" + code)
-            refs.append(f'<a href="#s-{code}">{code}{role}{(" · " + p) if p else ""}</a>')
+            anchor, label = (code, "Keynote") if code.startswith("keynote") else ("s-" + code, code)
+            p = pg(anchor)
+            refs.append(f'<a href="#{anchor}">{label}{role}{(" · " + p) if p else ""}</a>')
         out.append(f'<p class="ix"><span class="ix-name">{E(names[k])}</span> <span class="ix-refs">{", ".join(refs)}</span></p>')
     out.append("</div></section></body></html>")
     return "\n".join(out)
@@ -567,6 +676,28 @@ def code_explanation(program):
     if program["rooms"]:
         text += f" Rooms: {room_legend(program)}."
     return text
+
+
+def keynote_html(day, item, k, mark=""):
+    """One page for the keynote: speaker, talk title, abstract, short bio."""
+    meta = [E(item["room"])] if item["room"] else []
+    if k["chairs"]:
+        meta.append("Chair: " + ", ".join(map(E, k["chairs"])))
+    photo = f'<img class="kn-photo" src="../{E(k["photo"])}" alt="{E(k["speaker"])}">' if k["photo"] else ""
+    web = re.sub(r"^https?://(www\.)?|/$", "", k["website"])
+    web = f'<p class="kn-web"><a href="{E(k["website"])}">{E(web)}</a></p>' if web else ""
+    aff = f'<p class="kn-aff">{E(k["affiliation"])}</p>' if k["affiliation"] else ""
+    title = E(k["title"]) if k["title"] else f'<span class="tba">{E(KEYNOTE_TITLE_PLACEHOLDER)}</span>'
+    abstract = "".join(f"<p>{E(x)}</p>" for x in paragraphs(k["abstract"])) or \
+        f'<p class="tba">{E(KEYNOTE_ABSTRACT_PLACEHOLDER)}</p>'
+    bio = ('<p class="kicker kn-label">About the speaker</p><div class="kn-bio">' +
+           "".join(f"<p>{E(x)}</p>" for x in paragraphs(k["bio"])) + "</div>") if k["bio"] else ""
+    return (f'<section class="keynote" id="{k["id"]}">{mark}'
+            f'<p class="kicker">{E(day["title"])} · {E(day["date"])}</p>'
+            f'<h1>{E(item["kind"])}<span class="block-time">{E(item["time"])}</span></h1>'
+            + (f'<p class="kn-meta">{" · ".join(meta)}</p>' if meta else "") +
+            f'<div class="kn-speaker">{photo}<div><p class="kn-name">{E(k["speaker"])}</p>{aff}{web}</div></div>'
+            f'<h2 class="kn-title">{title}</h2><div class="kn-abstract">{abstract}</div>{bio}</section>')
 
 
 def talk_html(i, t):
@@ -656,6 +787,20 @@ h1, h2 { font-family: "Instrument Serif", serif; font-weight: 400; letter-spacin
 .talk h3 { margin: 0.6mm 0 1.4mm; font-size: 10pt; font-weight: 700; line-height: 1.3; }
 .abstract { margin: 0; font-size: 8.4pt; line-height: 1.45; color: #4a3841; text-align: justify; hyphens: auto; orphans: 4; widows: 4; }
 
+/* Keynote */
+.keynote { position: relative; break-before: page; }
+.keynote h1 { font-size: 32pt; line-height: 1; display: flex; align-items: baseline; gap: 5mm; }
+.kn-meta { margin: 2.5mm 0 0; font-size: 9pt; font-weight: 700; color: var(--accent); }
+.kn-speaker { display: flex; align-items: center; gap: 6mm; margin-top: 6mm; padding-top: 5mm; border-top: 1.4pt solid var(--accent); }
+.kn-photo { width: 34mm; height: 34mm; border-radius: 3mm; object-fit: cover; flex: 0 0 auto; }
+.kn-name { margin: 0; font-family: "Instrument Serif", serif; font-size: 26pt; line-height: 1.05; }
+.kn-aff { margin: 1.2mm 0 0; font-size: 10pt; font-weight: 700; }
+.kn-web { margin: 0.6mm 0 0; font-size: 8.5pt; color: var(--muted); }
+.kn-title { font-size: 22pt; line-height: 1.12; margin: 8mm 0 3.5mm; }
+.kn-abstract p { margin: 0 0 2.2mm; font-size: 9.8pt; line-height: 1.55; text-align: justify; hyphens: auto; }
+.kn-label { margin-top: 7mm; }
+.kn-bio p { margin: 0 0 1.5mm; font-size: 8.8pt; line-height: 1.5; color: var(--muted); }
+
 /* Index */
 .index { position: relative; break-before: page; }
 .index h1 { font-size: 27pt; margin-bottom: 5mm; }
@@ -721,10 +866,16 @@ def build_pdf(program, problems):
     if fitz and pages:
         with fitz.open(pdf_path) as doc:
             toc = [[1, "Program at a Glance", pages.get("glance-0", 3)]]
-            for b in sorted(program["blocks"].values(), key=lambda b: int(b["block"])):
-                toc.append([1, f'{b["title"]} · {b["day"]} {b["time"]}', pages.get("block-" + b["block"], 1)])
-                for s in b["sessions"]:
-                    toc.append([2, f'{s["code"]} {s["title"]}', pages.get("s-" + s["code"], 1)])
+            for day in program["days"]:
+                for it in day["items"]:
+                    if "keynote" in it:
+                        k = it["keynote"]
+                        toc.append([1, f'Keynote: {k["speaker"]} · {day["title"]} {it["time"]}', pages.get(k["id"], 1)])
+                    if "block" in it:
+                        b = it
+                        toc.append([1, f'{b["title"]} · {b["day"]} {b["time"]}', pages.get("block-" + b["block"], 1)])
+                        for s in b["sessions"]:
+                            toc.append([2, f'{s["code"]} {s["title"]}', pages.get("s-" + s["code"], 1)])
             toc.append([1, "Index of Speakers, Chairs and Discussants", pages.get("index", 1)])
             doc.set_toc(toc)
             doc.set_metadata({**doc.metadata, "title": f'{BOOKLET["title"]} 2027 – {BOOKLET["header_left"]}',
@@ -751,7 +902,8 @@ def main():
         problems.report()
         sys.exit(1)
     write_website_data(program)
-    print("  Website: assets/program-data.js, assets/full-program.js")
+    update_program_page(program, problems)
+    print("  Website: assets/program-data.js, assets/full-program.js, program.html")
     if "--no-pdf" not in sys.argv:
         build_pdf(program, problems)
     problems.report()
