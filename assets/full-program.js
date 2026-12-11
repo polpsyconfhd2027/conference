@@ -30,7 +30,7 @@ window.fullProgramData = {
       "name": "Room 216"
     }
   ],
-  "pdfUrl": "assets/24h-polpsy-2027-program.pdf?v=202612111010",
+  "pdfUrl": "assets/24h-polpsy-2027-program.pdf?v=202612111600",
   "updated": "2026-12-11",
   "days": [
     {
@@ -832,6 +832,14 @@ window.fullProgramData = {
                   ],
                   "title": "Psychological Distress and Support for Diplomatic Policies by Type of Exposure to October 7",
                   "abstract": "Exposure to political violence has been linked, through distress and threat perceptions, to less support for compromise with the other side (Canetti et al., 2018; Hirsch-Hoefler et al., 2016). But does all pain point the same way? Among those affected by the October 7, 2023 attack, some suffered a final loss, a family member or close friend murdered, and others an ambiguous, ongoing loss, a family member or close friend kidnapped, suspended between hope and despair (Yehene et al., 2025). In Israel's democracy, wartime policy toward terror organizations was publicly debated, with hostages' families as prominent voices (Greenwald et al., 2026). We analyzed a survey nine months into the war, amid this debate (N = 538), comparing support for diplomatic policies toward terror organizations among those reporting a kidnapping (n = 85), a murder or killing only (n = 127), or neither (n = 326), using regression with a distress-by-group interaction and controls. Support was similarly low, yet its link with distress ran in opposite directions (difference in slopes: b = 0.53, p < .001). Among those bereaved without a kidnapping, greater distress went with more support. Among those whose family member or close friend was held by a terror organization, it went with less. Among others, no significant link emerged. Among those most affected, distress relates to policy preferences in opposite directions. In a democracy at war, what turns distress toward, or away from, support for these policies?"
+                },
+                {
+                  "speakers": [
+                    "Roni Siani"
+                  ],
+                  "authors": [],
+                  "title": "How might war affect support for violence against out-groups? The case of settler violence against Palestinians",
+                  "abstract": "What factors might lead us to support violent actions against out-groups? How might the perception of the out-group influence such support? Previous research shows that exposure to terrorism increases threat perceptions, which are correlated with support for aggressive policies and exclusionary attitudes. Yet, little is known about how these dynamics take place within the framework of ongoing armed conflicts, where threat perceptions are constantly reinforced by repeated exposure. Utilizing Repeated cross-sectional design survey data. A comparison between Sample 4 from 2022 (N=1032) and Sample 6 from November 1, 2023 (N=1363) reveals a statistically significant increase in physical threat perceptions following the outbreak of the war (t(2393)=-4.33,p<.001). we examine the October 7, 2023, terrorist attack and the subsequent three-year war as a critical juncture. Furthermore, later measures (2024–2026, N=1973), reveal a statistically significant positive association between physical threat perceptions and support for violent actions by extreme right-wing actors against Palestinians in the West Bank, actions that have intensified during these years. Ultimately, this study contributes rare longitudinal evidence on how acute collective trauma fuels intergroup violence in protracted conflicts."
                 }
               ]
             },
